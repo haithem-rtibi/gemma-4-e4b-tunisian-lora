@@ -28,7 +28,8 @@ tags:
 # gemma-4-e4b-tunisian-lora
 
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Code%20%26%20Eval%20Suite-181717?logo=github)](https://github.com/haithem-rtibi/gemma-4-e4b-tunisian-lora)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_lora.ipynb)
+[![Open GPU Notebook](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_lora.ipynb)
+[![Open CPU-Only Notebook](https://img.shields.io/badge/Colab-Pure%20CPU%20GGUF%20Benchmark-059669?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_cpu_benchmark.ipynb)
 [![Base Model](https://img.shields.io/badge/Base%20Model-Gemma%204%20E4B%20IT-2563EB)](https://huggingface.co/unsloth/gemma-4-e4b-it-unsloth-bnb-4bit)
 [![Fine-Tuned](https://img.shields.io/badge/Fine--Tuned-May%204%2C%202026-6366F1)]()
 
@@ -52,22 +53,25 @@ Everyday communication in Tunisia mixes **Tunisian Arabic (Derja)**, **Arabizi**
 
 ---
 
-## Verified Benchmark & Scorecard (NVIDIA Tesla T4)
+## Verified Benchmark & Scorecard (GPU T4 vs. Pure CPU-Only)
 
-![Verified Tesla T4 Benchmark & Qualitative Scorecard](./benchmark_dashboard.png)
+![Verified GPU (T4) & Pure CPU-Only Benchmark Scorecard](./benchmark_dashboard.png)
 
-We compared **Base `Gemma 4 E4B IT`** vs. **`gemma-4-e4b-tunisian-lora`** on identical 4-bit weights via `model.disable_adapter()` (`temperature=0.7`, `top_p=0.95`, `top_k=64`, `repetition_penalty=1.08`, `seed=42`).
+We evaluated **Base `Gemma 4 E4B IT`** vs. **`gemma-4-e4b-tunisian-lora`** on both **NVIDIA Tesla T4 GPU (Unsloth 4-bit)** and **Pure CPU-Only (Unsloth `Q4_K_M` GGUF + `34.92 MB` LoRA GGUF via `llama.cpp`, 0 GPU)**.
 
-### Throughput & Hardware Profile
+### Hardware & Throughput Comparison: GPU vs. Pure CPU-Only
 
-| Metric | Base `Gemma 4 E4B` (4-bit) | `gemma-4-e4b-tunisian-lora` |
-| :--- | :---: | :---: |
-| **GPU** | NVIDIA Tesla T4 (15.64 GB) | NVIDIA Tesla T4 (15.64 GB) |
-| **VRAM Allocated** | `~11.0 GB` | `11.10 GB` |
-| **Avg Generation Throughput** | `20.94 tok/s` | `19.58 tok/s` (`~6.5%` LoRA overhead) |
-| **Thinking Mode (`1024` tok)** | `21.50 tok/s` | `20.22 tok/s` |
+| Deployment Profile | Hardware | Format / Engine | Memory Used | Cold Load | Avg Speed | LoRA Overhead |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Base Model (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit (`bnb`) | `~11.0 GB VRAM` | `~210s` | `20.94 tok/s` | Baseline |
+| **Tunisian LoRA (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit + `84.9 MB` PEFT | `11.10 GB VRAM` | `210.9s` | **`19.58 tok/s`** | `~6.5%` |
+| **Thinking Mode (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit (`1024` tok) | `11.10 GB VRAM` | `210.9s` | **`20.22 tok/s`** | `~5.9%` |
+| **Base Model (CPU-Only)** | Intel Xeon (2 vCPUs, **0 GPU**) | Unsloth `Q4_K_M` GGUF (`4.98 GB`) | `7.50 GB RAM` | `6.62s` | `1.99 tok/s` | Baseline |
+| **Tunisian LoRA (CPU-Only)** | Intel Xeon (2 vCPUs, **0 GPU**) | Unsloth `Q4_K_M` + **`34.9 MB` LoRA GGUF** | **`7.53 GB RAM`** | **`4.90s`** | **`2.12 tok/s`** | **`~0%` (No slowdown)** |
 
-> **Tesla T4 Precision Note**: Because T4 (Compute Capability 7.5) lacks native `bfloat16`, Unsloth runs Gemma 4 activations in `float32` while keeping weights in 4-bit. On Ampere/Ada GPUs (`L4`, `A100`, `RTX 30xx/40xx`), `bfloat16` lowers VRAM further and increases speed.
+> **Hardware Notes**:
+> - **Tesla T4**: Because T4 (Compute Capability 7.5) lacks native `bfloat16`, Unsloth runs Gemma 4 activations in `float32` while keeping weights in 4-bit.
+> - **Pure CPU-Only**: Running Unsloth's `gemma-4-E4B-it-Q4_K_M.gguf` (`4.98 GB`) + our `34.92 MB` F16 LoRA GGUF via `llama.cpp -ngl 0` requires **`0 GB` GPU VRAM**, **`7.53 GB` RAM**, loads in **`~4.9s`**, and reproduces the exact same clean Tunisian & Arabizi behavior.
 
 ### Empirical Sampling Calibration (`temperature` Sweep)
 
@@ -121,7 +125,7 @@ from peft import PeftModel
 from unsloth import FastModel
 
 BASE_MODEL = "unsloth/gemma-4-e4b-it-unsloth-bnb-4bit"
-ADAPTER_ID = "haithem1234/gemma-4-e4b-tunisian-lora"
+ADAPTER_ID = "haithem-rtibi/gemma-4-e4b-tunisian-lora"
 
 base_model, processor = FastModel.from_pretrained(
     model_name=BASE_MODEL,

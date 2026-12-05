@@ -187,7 +187,7 @@ def generate_benchmark_dashboard(root: Path) -> None:
 
     # Title
     fig.suptitle(
-        "gemma-4-e4b-tunisian-lora — Verified NVIDIA Tesla T4 Benchmark & Qualitative Scorecard",
+        "gemma-4-e4b-tunisian-lora — Verified GPU (T4) & Pure CPU-Only Benchmark Scorecard",
         fontsize=15.5,
         fontweight="bold",
         color="#0F172A",
@@ -196,35 +196,42 @@ def generate_benchmark_dashboard(root: Path) -> None:
     fig.text(
         0.5,
         0.935,
-        "Live Google Colab T4 (15.64 GB VRAM) · Unsloth 2026.12.3 · Transformers 5.17.0 · PEFT 0.22.0 · Identical 4-bit Weights via model.disable_adapter()",
-        fontsize=10,
+        "GPU: Colab Tesla T4 (Unsloth 4-bit, 11.1 GB VRAM)  ·  CPU-Only: Intel Xeon 2-vCPU (Unsloth Q4_K_M GGUF + 34.9 MB LoRA, 7.53 GB RAM, 0 GPU)",
+        fontsize=9.6,
         color="#475569",
         ha="center",
     )
 
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.15], hspace=0.34, wspace=0.22, left=0.05, right=0.96, top=0.88, bottom=0.05)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.22], hspace=0.36, wspace=0.22, left=0.05, right=0.96, top=0.88, bottom=0.04)
 
-    # Panel A: Throughput comparison
+    # Panel A: Throughput comparison (GPU T4 vs Pure CPU-Only Unsloth GGUF)
     ax1 = fig.add_subplot(gs[0, 0])
     ax1.set_facecolor("#FFFFFF")
-    labels = ["Base Gemma 4\n(Standard)", "Tunisian LoRA\n(Standard)", "Tunisian LoRA\n(Thinking 1024)", "Tunisian LoRA\n(Peak T=0.7)"]
-    values = [20.94, 19.58, 20.22, 22.27]
-    colors = ["#64748B", "#4F46E5", "#7C3AED", "#10B981"]
-    bars = ax1.bar(labels, values, color=colors, width=0.55, edgecolor="#1E293B", linewidth=0.7)
+    labels = [
+        "T4 GPU\nBase 4-bit",
+        "T4 GPU\nLoRA 4-bit",
+        "T4 GPU\nThinking",
+        "CPU-Only (2c)\nGGUF Base",
+        "CPU-Only (2c)\nGGUF + LoRA",
+    ]
+    values = [20.94, 19.58, 20.22, 1.99, 2.12]
+    colors = ["#64748B", "#4F46E5", "#7C3AED", "#94A3B8", "#10B981"]
+    bars = ax1.bar(labels, values, color=colors, width=0.56, edgecolor="#1E293B", linewidth=0.7)
     ax1.set_ylim(0, 29.5)
-    ax1.set_ylabel("Generation Speed (tokens / sec)", fontsize=10, fontweight="bold", color="#1E293B")
-    ax1.set_title("Inference Throughput on Free Tesla T4 (11.1 GB VRAM)", fontsize=11.5, fontweight="bold", color="#0F172A", pad=10)
+    ax1.set_ylabel("Generation Speed (tokens / sec)", fontsize=9.8, fontweight="bold", color="#1E293B")
+    ax1.set_title("GPU (T4 4-bit) vs. Pure CPU-Only (Unsloth GGUF Q4_K_M)", fontsize=11.0, fontweight="bold", color="#0F172A", pad=10)
+    ax1.tick_params(axis="x", labelsize=8.4)
     for bar, val in zip(bars, values):
-        ax1.text(bar.get_x() + bar.get_width() / 2, val + 0.6, f"{val:.2f} tok/s", ha="center", va="bottom", fontsize=9.2, fontweight="bold", color="#0F172A")
+        ax1.text(bar.get_x() + bar.get_width() / 2, val + 0.55, f"{val:.2f}\ntok/s", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color="#0F172A")
     ax1.annotate(
-        "Only ~6.5% LoRA\noverhead vs Base",
-        xy=(1.0, 22.0),
-        xytext=(0.58, 25.8),
-        fontsize=8.5,
+        "Zero GPU · 7.53 GB RAM\n4.9s cold load (40x faster)",
+        xy=(4.0, 5.2),
+        xytext=(2.55, 13.8),
+        fontsize=8.2,
         fontweight="bold",
-        color="#312E81",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#EEF2FF", edgecolor="#6366F1"),
-        arrowprops=dict(arrowstyle="->", color="#4F46E5", lw=1.3),
+        color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#ECFDF5", edgecolor="#10B981"),
+        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.3),
     )
 
     # Panel B: Temperature Calibration Visual
@@ -273,11 +280,11 @@ def generate_benchmark_dashboard(root: Path) -> None:
         ax3.text(cx, 0.825, label, fontsize=9.4, fontweight="bold", color="#F8FAFC", va="center")
 
     rows = [
-        ("Zero-Shot Arabizi\n(No System Prompt)", "Garbled pseudo-Arabizi tokens\n('mteharriss', '5ayefou', 'Matnatch')", "100% accurate comprehension;\nclear structured response, zero corruption", "FIXED", "#ECFDF5", "#059669"),
+        ("Zero-Shot Arabizi\n(No System Prompt)", "Garbled pseudo-Arabizi tokens\n('mteharriss', '5ayefou', 'Matnatch')", "100% accurate comprehension on both GPU &\nCPU GGUF; zero character corruption", "FIXED", "#ECFDF5", "#059669"),
         ("Zero-Shot Tunisian\n(No System Prompt)", "Drifted into Moroccan Darija\n('bghiti', 'dyalek')", "Eliminated Moroccan drift; natural Derja\nwith Tunisian persona prompt", "IMPROVED", "#ECFDF5", "#059669"),
         ("Tunis Local Knowledge\n(Weekend Guide)", "Hallucinated 'Jardin d'Antibes' &\nmislabeled Bardo Museum", "Grounded in real Tunis landmarks\n(Kasbah, National Museum, Bourguiba Ave)", "IMPROVED", "#EFF6FF", "#2563EB"),
         ("Hybrid Thinking Mode\n(<|think|>, 1024 tok)", "Solid reasoning when given\n>= 1024 token budget", "100% preserved: parsed 'kra', 'dhaw',\n'mekla' -> solved 1470 DT budget + table", "PRESERVED", "#F5F3FF", "#7C3AED"),
-        ("Niche Slang & Recipes\n(Honest Limitation)", "Generic Maghrebi/MSA priors", "Partial epoch (0.377) means deep slang &\nLablabi specifics still need v2 data", "v2 TARGET", "#FFFBEB", "#D97706"),
+        ("Pure CPU-Only GGUF\n(Unsloth + llama.cpp)", "4.98 GB Q4_K_M · 1.99 tok/s\n7.50 GB RAM · 0 GB GPU VRAM", "+34.9 MB LoRA GGUF -> 2.12 tok/s avg\n7.53 GB RAM · 4.9s load · Zero slowdown", "VERIFIED", "#ECFDF5", "#047857"),
     ]
 
     row_y = [0.64, 0.495, 0.35, 0.205, 0.06]

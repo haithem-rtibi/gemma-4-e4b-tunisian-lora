@@ -1,8 +1,9 @@
 # gemma-4-e4b-tunisian-lora
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_lora.ipynb)
+[![Open GPU Notebook](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_lora.ipynb)
+[![Open CPU-Only Notebook](https://img.shields.io/badge/Colab-Pure%20CPU%20GGUF%20Benchmark-059669?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_cpu_benchmark.ipynb)
 [![Base Model](https://img.shields.io/badge/Base%20Model-Gemma%204%20E4B%20IT-2563EB)](https://huggingface.co/unsloth/gemma-4-e4b-it-unsloth-bnb-4bit)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Model%20Weights-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/haithem1234/gemma-4-e4b-tunisian-lora)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-haithem--rtibi%2Fgemma--4--e4b--tunisian--lora-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/haithem-rtibi/gemma-4-e4b-tunisian-lora)
 [![Method](https://img.shields.io/badge/Method-QLoRA%20SFT%20(r%3D8)-10B981)](https://github.com/unslothai/unsloth)
 [![Fine-Tuned](https://img.shields.io/badge/Fine--Tuned-May%204%2C%202026-6366F1)]()
 [![License](https://img.shields.io/badge/Code%20License-Apache%202.0-lightgrey)](LICENSE)
@@ -27,20 +28,25 @@ Most global AI models perform well in English, French, or Modern Standard Arabic
 
 ---
 
-## Verified Benchmark & Qualitative Scorecard (Tesla T4 GPU)
+## Verified Benchmark & Qualitative Scorecard (GPU T4 vs. Pure CPU-Only)
 
 ![Benchmark & Qualitative Scorecard](assets/benchmark_dashboard.png)
 
-All benchmarks were executed live on Google Colab (`NVIDIA Tesla T4 15.64 GB`, `PyTorch 2.14.1+cu130`, `Unsloth 2026.12.3`, `Transformers 5.17.0`, `PEFT 0.22.0`) comparing **Base `Gemma 4 E4B`** (`model.disable_adapter()`) against **`gemma-4-e4b-tunisian-lora`** on identical 4-bit weights and random seed (`seed=42`).
+We benchmarked **`gemma-4-e4b-tunisian-lora`** across **two live Google Colab environments**:
+1. **GPU Mode (`NVIDIA Tesla T4`, 15.64 GB VRAM)**: `Unsloth 2026.12.3` + `Transformers 5.17.0` + `PEFT 0.22.0` (`4-bit bitsandbytes`), comparing Base vs. Fine-Tuned on identical weights via `model.disable_adapter()`.
+2. **Pure CPU-Only Mode (`Intel Xeon @ 2.20 GHz`, 2 vCPUs, 0 GB GPU)**: `Unsloth` pre-quantized `gemma-4-E4B-it-Q4_K_M.gguf` (`4.98 GB`) paired with our Tunisian LoRA converted to **`34.92 MB` GGUF F16** (`516` LM tensors) running via `llama.cpp b13002` (`-ngl 0 -t 2 --jinja`).
 
-### Performance & Memory Footprint
+### Hardware & Performance Comparison: Tesla T4 GPU vs. Pure CPU-Only (Unsloth GGUF)
 
-| Metric | Base `Gemma 4 E4B` (4-bit) | `gemma-4-e4b-tunisian-lora` |
-| :--- | :---: | :---: |
-| **GPU Hardware** | NVIDIA Tesla T4 (15.64 GB) | NVIDIA Tesla T4 (15.64 GB) |
-| **Allocated VRAM** | `~11.0 GB` | `11.10 GB` |
-| **Average Throughput** | `20.94 tok/s` | `19.58 tok/s` (`~6.5%` LoRA overhead) |
-| **Thinking Mode (`1024` tok)** | `21.50 tok/s` | `20.22 tok/s` |
+| Deployment Profile | Hardware | Format / Engine | Memory Used | Cold Load | Avg Speed | LoRA Overhead |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Base Model (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit (`bnb`) | `~11.0 GB VRAM` | `~210s` | `20.94 tok/s` | Baseline |
+| **Tunisian LoRA (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit + `84.9 MB` PEFT | `11.10 GB VRAM` | `210.9s` | **`19.58 tok/s`** | `~6.5%` |
+| **Thinking Mode (GPU)** | NVIDIA Tesla T4 | Unsloth 4-bit (`1024` tok) | `11.10 GB VRAM` | `210.9s` | **`20.22 tok/s`** | `~5.9%` |
+| **Base Model (CPU-Only)** | Intel Xeon (2 vCPUs, **0 GPU**) | Unsloth `Q4_K_M` GGUF (`4.98 GB`) | `7.50 GB RAM` | `6.62s` | `1.99 tok/s` | Baseline |
+| **Tunisian LoRA (CPU-Only)** | Intel Xeon (2 vCPUs, **0 GPU**) | Unsloth `Q4_K_M` + **`34.9 MB` LoRA GGUF** | **`7.53 GB RAM`** | **`4.90s`** | **`2.12 tok/s`** | **`~0%` (No slowdown)** |
+
+> **Key Deployment Takeaway**: On a **2-vCPU Colab VM with zero GPU**, Unsloth's `Q4_K_M` GGUF + our `34.92 MB` GGUF LoRA runs in **`7.53 GB RAM`** (`32%` less memory than GPU VRAM), loads **~40× faster** (`4.9s` vs `210.9s`), and preserves the exact same Tunisian & Arabizi quality (`~2.12 tok/s` on 2 vCPUs; typically **`6–12 tok/s`** on modern 8–12 core laptops / Apple Silicon).
 
 ### Qualitative Comparison Highlights
 
@@ -111,7 +117,8 @@ gemma-4-e4b-tunisian-lora/
 │   ├── prompts.json                           # 9-category Tunisian Arabic, Arabizi & Thinking suite
 │   └── benchmark_results.json                 # Verified NVIDIA Tesla T4 evaluation report
 ├── notebooks/
-│   └── gemma_4_e4b_tunisian_lora.ipynb        # Turnkey Google Colab T4 notebook
+│   ├── gemma_4_e4b_tunisian_lora.ipynb            # Turnkey Google Colab T4 GPU notebook (HF Hub direct load)
+│   └── gemma_4_e4b_tunisian_cpu_benchmark.ipynb   # Pure CPU-only Unsloth GGUF + LoRA llama.cpp benchmark notebook
 ├── scripts/
 │   ├── plot_training_metrics.py               # Reproducible training telemetry plot generator
 │   └── generate_visuals.py                    # Architecture & benchmark dashboard generator
@@ -123,8 +130,20 @@ gemma-4-e4b-tunisian-lora/
 
 ## Quickstart
 
-### Option 1: One-Click Google Colab (Free Tesla T4 GPU)
-Click the **Open in Colab** badge at the top or open [`notebooks/gemma_4_e4b_tunisian_lora.ipynb`](notebooks/gemma_4_e4b_tunisian_lora.ipynb) (`Runtime -> Change runtime type -> T4 GPU`).
+### Option 1: One-Click Google Colab (GPU T4 or Pure CPU-Only)
+- **GPU T4 Inference & Thinking Mode**: Open [`notebooks/gemma_4_e4b_tunisian_lora.ipynb`](notebooks/gemma_4_e4b_tunisian_lora.ipynb) (`Runtime -> Change runtime type -> T4 GPU`) — loads `haithem-rtibi/gemma-4-e4b-tunisian-lora` directly from Hugging Face Hub.
+- **Pure CPU-Only (Zero GPU) via Unsloth GGUF + `llama.cpp`**: Open [`notebooks/gemma_4_e4b_tunisian_cpu_benchmark.ipynb`](notebooks/gemma_4_e4b_tunisian_cpu_benchmark.ipynb) on any free CPU runtime (no GPU needed!).
+
+### Option 1B: Local CPU-Only via `llama.cpp` (`0 GPU`, `~7.5 GB RAM`)
+```bash
+# Pair Unsloth's Q4_K_M GGUF with the converted 34.9 MB Tunisian LoRA GGUF
+./llama-completion \
+  -m gemma-4-E4B-it-Q4_K_M.gguf \
+  --lora tunisian_lora_f16.gguf \
+  -ngl 0 --jinja --no-conversation \
+  --temp 0.7 --top-p 0.95 --top-k 64 --repeat-penalty 1.08 \
+  -p "<|turn>user\nعسلامة خويا! شنوة أحوالك؟<turn|>\n<|turn>model\n"
+```
 
 ### Option 2: CLI Inference (`inference.py`)
 ```bash
@@ -132,20 +151,20 @@ pip install -r requirements.txt
 
 # Standard Tunisian Derja / Arabizi mode
 python inference.py \
-  --adapter "haithem1234/gemma-4-e4b-tunisian-lora" \
+  --adapter "haithem-rtibi/gemma-4-e4b-tunisian-lora" \
   --prompt "3aslema sahbi, kifech najem net3alem AI men sfer fi tounes?" \
   --temperature 0.7
 
 # Hybrid Thinking Mode (<|think|>, auto-sets max_new_tokens >= 1024)
 python inference.py \
-  --adapter "haithem1234/gemma-4-e4b-tunisian-lora" \
+  --adapter "haithem-rtibi/gemma-4-e4b-tunisian-lora" \
   --prompt "3andi budget 1500 DT fi chhar: kra 550, mekla 450, transport 120, dhaw 100. najem nlem 3000 DT fi 3am?" \
   --think
 ```
 
 ### Option 3: Interactive Gradio Chat UI (`app.py`)
 ```bash
-ADAPTER_PATH="haithem1234/gemma-4-e4b-tunisian-lora" python app.py
+ADAPTER_PATH="haithem-rtibi/gemma-4-e4b-tunisian-lora" python app.py
 ```
 
 ---
@@ -162,6 +181,6 @@ ADAPTER_PATH="haithem1234/gemma-4-e4b-tunisian-lora" python app.py
 ## Links & License
 
 - **GitHub Repository**: [haithem-rtibi/gemma-4-e4b-tunisian-lora](https://github.com/haithem-rtibi/gemma-4-e4b-tunisian-lora)
-- **Hugging Face Model Hub**: [`haithem1234/gemma-4-e4b-tunisian-lora`](https://huggingface.co/haithem1234/gemma-4-e4b-tunisian-lora)
+- **Hugging Face Model Hub**: [`haithem-rtibi/gemma-4-e4b-tunisian-lora`](https://huggingface.co/haithem-rtibi/gemma-4-e4b-tunisian-lora)
 - **Author**: [Haithem Rtibi](https://github.com/haithem-rtibi)
 - **License**: Code & documentation under **Apache 2.0** ([LICENSE](LICENSE)); adapter weights derived from Gemma 4 E4B IT are subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).

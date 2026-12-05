@@ -27,6 +27,59 @@
     "lora_overhead_pct": 6.5,
     "thinking_mode_1024_tok_per_s": 20.22
   },
+  "cpu_only_gguf_benchmark": {
+    "platform": "Google Colab Pure CPU Runtime (Zero GPU)",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz (2 vCPUs, AVX2 + FMA)",
+    "gpu_vram_used_gb": 0.0,
+    "runtime": "llama.cpp b13002 (llama-completion -ngl 0 -t 2 --jinja --no-conversation)",
+    "base_gguf": "unsloth/gemma-4-e4b-it-GGUF (gemma-4-E4B-it-Q4_K_M.gguf, 4.98 GB)",
+    "lora_gguf": "haithem-rtibi/gemma-4-e4b-tunisian-lora converted via convert_lora_to_gguf.py (F16, 516 LM tensors, 34.92 MB)",
+    "base_gen_tok_per_s": 1.99,
+    "base_prompt_tok_per_s": 10.55,
+    "base_peak_ram_gb": 7.5,
+    "base_load_s": 6.62,
+    "lora_avg_gen_tok_per_s": 2.12,
+    "lora_avg_load_s": 4.9,
+    "lora_peak_ram_gb": 7.53,
+    "runs": [
+      {
+        "id": "tunisian_ar_base",
+        "use_lora": false,
+        "gen_tok_per_s": 1.99,
+        "prompt_tok_per_s": 10.55,
+        "peak_ram_gb": 7.5,
+        "load_s": 6.62,
+        "output_preview": "أهلا بيك خويا! 🇹🇳☕️ بالدارجة التونسية، نقولك: التوانسة يحبو القهوة الصباح لأنها هي اللي \"تصحّي\" المخ..."
+      },
+      {
+        "id": "tunisian_ar_lora",
+        "use_lora": true,
+        "gen_tok_per_s": 2.16,
+        "prompt_tok_per_s": 8.2,
+        "peak_ram_gb": 7.53,
+        "load_s": 4.58,
+        "output_preview": "أهلا بيك خويا! ☕️ حبيبة بنينة ودافية، تفيقلك وتخليك \"في المود\" باش تبدأ نهارك بقوة. برشة ناس في تونس تحبها باش تعمللها شوية تركيز..."
+      },
+      {
+        "id": "arabizi_lora",
+        "use_lora": true,
+        "gen_tok_per_s": 2.1,
+        "prompt_tok_per_s": 8.65,
+        "peak_ram_gb": 7.53,
+        "load_s": 5.71,
+        "output_preview": "يا صاحبي، مرحبا بيك! فكرة باهية برشا باش تتعلم الـAI. سوق التكنولوجيا قاعد يتغير برشة و الـAI هو المستقبل متاعنا الكل..."
+      },
+      {
+        "id": "zeroshot_arabizi_lora",
+        "use_lora": true,
+        "gen_tok_per_s": 2.11,
+        "prompt_tok_per_s": 5.65,
+        "peak_ram_gb": 7.51,
+        "load_s": 4.41,
+        "output_preview": "أهلاً بك! تحسين اللغة الإنجليزية يتطلب مزيجًا من الممارسة المنتظمة، والانغماس في اللغة، والمثابرة. إليك خطة شاملة ومقسمة لمساعدتك..."
+      }
+    ]
+  },
   "temperature_calibration": {
     "prompt": "عسلامة خويا! شنوة أحوالك؟ قولي في جملتين علاش التوانسة يحبّو القهوة الصباح؟",
     "0.4": {
