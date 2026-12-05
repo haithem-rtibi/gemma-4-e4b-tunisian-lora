@@ -172,7 +172,8 @@ ADAPTER_PATH="haithem-rtibi/gemma-4-e4b-tunisian-lora" python app.py
 ## Limitations & Roadmap
 
 - **Experimental / Non-Commercial Scope**: Built as a curiosity-driven R&D prototype (trained May 4, 2026) and not hardened for commercial production SLA use.
-- **Partial Epoch Coverage (`0.377` epoch)**: Training concluded at `1,200` steps without a logged validation loss (`eval_loss`), so niche regional slang and traditional culinary details can still reflect base-model priors.
+- **System Prompt Recommended for Pure Derja Output**: In zero-shot mode (`system_prompt=""`), the adapter cleanly eliminates Moroccan Darija drift and garbled pseudo-Arabizi while defaulting to structured Modern Standard Arabic; pairing it with the recommended Tunisian system prompt reliably activates conversational Tunisian Derja.
+- **Partial Epoch Coverage (`0.377` epoch)**: Training concluded at `1,200` steps without a logged validation loss (`eval_loss`), so niche regional slang (e.g., `مريجل عالآخر`) and traditional culinary details (e.g., `Lablabi`) can still reflect base-model priors.
 - **Thinking Mode Token Budget**: Use `max_new_tokens >= 1024` when `enable_thinking=True` so `<|channel>thought...<channel|>` completes before the final Tunisian response.
 - **Planned v2 Improvements**: Full `1–2` epoch SFT with response-only loss masking (`train_on_responses_only`), dedicated Tunisian validation benchmark, and merged `GGUF` (`Q4_K_M`) export for local **Ollama** / **LM Studio** inference.
 

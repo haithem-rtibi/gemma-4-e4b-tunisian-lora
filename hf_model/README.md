@@ -176,10 +176,11 @@ print(raw.replace("<turn|>", "").strip())
 ## Known Limitations & Engineering Notes
 
 1. **Curiosity-Driven Prototype**: Not a commercial product; intended for open experimentation and dialect NLP research.
-2. **Partial Epoch Coverage (`0.377` epoch)**: Trained for `1,200` steps without a logged held-out `eval_loss`; niche regional slang and traditional culinary specifics can still reflect base-model priors.
-3. **Thinking Mode Token Budget**: Internal `<|channel>thought` reasoning typically consumes `450–650` tokens before emitting `<channel|>`. Always use `max_new_tokens >= 1024` when `enable_thinking=True`.
-4. **PEFT KV-Sharing Key Warning (`transformers >= 5.x`)**: Loading the adapter emits a harmless `UserWarning` for `k_proj`/`v_proj` keys in layers `24–41` due to Gemma 4 KV-cache sharing; safely ignored at inference.
-5. **Multimodal LoRA Tensors**: Adapter weights include `vision_tower` (`224` tensors) and `audio_tower` (`72` tensors) alongside `language_model` (`588` tensors).
+2. **System Prompt Recommended for Pure Derja Output**: In zero-shot mode (`system_prompt=""`), the adapter eliminates Moroccan Darija drift and garbled pseudo-Arabizi while defaulting to clean Modern Standard Arabic; using the recommended Tunisian system prompt reliably activates conversational Tunisian Derja.
+3. **Partial Epoch Coverage (`0.377` epoch)**: Trained for `1,200` steps without a logged held-out `eval_loss`; niche regional slang and traditional culinary specifics can still reflect base-model priors.
+4. **Thinking Mode Token Budget**: Internal `<|channel>thought` reasoning typically consumes `450–650` tokens before emitting `<channel|>`. Always use `max_new_tokens >= 1024` when `enable_thinking=True`.
+5. **PEFT KV-Sharing Key Warning (`transformers >= 5.x`)**: Loading the adapter emits a harmless `UserWarning` for `k_proj`/`v_proj` keys in layers `24–41` due to Gemma 4 KV-cache sharing; safely ignored at inference.
+6. **Multimodal LoRA Tensors**: Adapter weights include `vision_tower` (`224` tensors) and `audio_tower` (`72` tensors) alongside `language_model` (`588` tensors).
 
 ---
 
