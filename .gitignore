@@ -1,0 +1,33 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Model weights & heavy checkpoint artifacts (hosted on Hugging Face Hub, not GitHub)
+checkpoint_backup/
+hf_model/*.safetensors
+hf_model/*.bin
+hf_model/*.pt
+hf_model/*.pth
+hf_model/*.png
+hf_model/tokenizer.json
+hf_model/tokenizer_config.json
+hf_model/processor_config.json
+hf_model/chat_template.jinja
+hf_model/adapter_config.json
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+
+# Local OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

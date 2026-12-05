@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ar_daily_greeting",
+    "category": "Tunisian Arabic (Daily Conversation)",
+    "enable_thinking": false,
+    "prompt": "عسلامة خويا! شنوة أحوالك؟ قولي شنوة تنصحني نعمل في الويكاند في تونس العاصمة باش نبدّل الجو؟"
+  },
+  {
+    "id": "ar_cooking_recipe",
+    "category": "Tunisian Arabic (Culture & Cuisine)",
+    "enable_thinking": false,
+    "prompt": "أعطيني وصفة لبلابي تونسي على أصولو بالدارجة، خطوة بخطوة، وشنوة الفاحات اللي ما ينجمش يطيب بلاش بيهم؟"
+  },
+  {
+    "id": "arabizi_daily",
+    "category": "Tunisian Arabizi (Latin Script)",
+    "enable_thinking": false,
+    "prompt": "3aslema sahbi, brabi nheb na3ref kifech najem net3alem AI w machine learning men sfer fi tounes? a3tini khotta behya."
+  },
+  {
+    "id": "arabizi_tech_codeswitch",
+    "category": "Tunisian Arabizi + Tech Code-Switching",
+    "enable_thinking": false,
+    "prompt": "bhi 3andi PC fih 8GB RAM w GPU dh3ifa, chnowa ahsan tari9a bech njarreb LLM open-source wla na3mel fine-tuning blech ma ybloki el PC?"
+  },
+  {
+    "id": "idioms_proverbs_ar",
+    "category": "Tunisian Idioms & Expressions",
+    "enable_thinking": false,
+    "prompt": "فسّرلي بالدارجة التونسية شنوة معناها العبارات هاذي ووقتاش نستعملوها: 1) 'يبيع في القرد ويضحك على شاريه'، 2) 'فكّ عليّا من تكسير الراس'، 3) 'جا يكحّلها عماها'."
+  },
+  {
+    "id": "slang_arabizi_meaning",
+    "category": "Tunisian Slang & Nuance",
+    "enable_thinking": false,
+    "prompt": "fasarli chma3neha ki wehed y9olek 'wallah mrigel 3alekher', 'bara zamer', w 'bech tetla3li eddam' w chnowa el contexte mta3 kol wahda?"
+  },
+  {
+    "id": "translation_en_to_derja",
+    "category": "Translation (English → Tunisian Derja)",
+    "enable_thinking": false,
+    "prompt": "ترجملي الجملة هاذي للدارجة التونسية الطبيعية (مش فصحى): 'Don't stress too much about the interview tomorrow, you prepared well and everything is going to work out fine.'"
+  },
+  {
+    "id": "thinking_reasoning_derja",
+    "category": "Reasoning with Thinking Mode (Tunisian Arabic)",
+    "enable_thinking": true,
+    "prompt": "عندك 3 صناديق مسكّرين: واحد فيه تفّاح، واحد فيه برتقال، وواحد فيه الزوز مخلّطين. كل صندوق عليه ورقة غالطة 100%. عندك الحقّ تجبد كعبة وحدة برك من صندوق واحد. كيفاش تعرف شنوة في كلّ صندوق؟ جاوبني بالدارجة التونسية."
+  },
+  {
+    "id": "thinking_budget_arabizi",
+    "category": "Practical Reasoning with Thinking Mode (Arabizi)",
+    "enable_thinking": true,
+    "prompt": "3andi budget 1500 DT fi chhar fi tounes: kra 550 DT, mekla w masrouf 450 DT, transport 120 DT, internet w dhaw 100 DT. nheb nlem 3000 DT fi 3am bech nechri PC jdid. najem wla le? ehsebhali w a3tini hal 3amali."
+  }
+]

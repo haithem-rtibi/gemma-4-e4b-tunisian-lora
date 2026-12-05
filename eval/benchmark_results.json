@@ -1,0 +1,104 @@
+{
+  "model": "gemma-4-e4b-tunisian-lora",
+  "base_model": "unsloth/gemma-4-e4b-it-unsloth-bnb-4bit",
+  "evaluation_environment": {
+    "platform": "Google Colab",
+    "gpu": "NVIDIA Tesla T4 (15.64 GB VRAM)",
+    "pytorch": "2.14.1+cu130",
+    "unsloth": "2026.12.3",
+    "transformers": "5.17.0",
+    "peft": "0.22.0",
+    "quantization": "4-bit bitsandbytes (fp32 activations on T4 Compute Capability 7.5)",
+    "vram_allocated_gb": 11.1,
+    "vram_reserved_gb": 11.24,
+    "load_time_s": 210.9
+  },
+  "recommended_sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "repetition_penalty": 1.08,
+    "max_new_tokens_standard": 384,
+    "max_new_tokens_thinking": 1024
+  },
+  "throughput_summary": {
+    "base_avg_tok_per_s": 20.94,
+    "finetuned_avg_tok_per_s": 19.58,
+    "lora_overhead_pct": 6.5,
+    "thinking_mode_1024_tok_per_s": 20.22
+  },
+  "temperature_calibration": {
+    "prompt": "عسلامة خويا! شنوة أحوالك؟ قولي في جملتين علاش التوانسة يحبّو القهوة الصباح؟",
+    "0.4": {
+      "tokens": 110,
+      "tok_per_s": 2.72,
+      "note": "First-call JIT warmup; slightly stiff phrasing ('مفحوح').",
+      "output": "وعليكم السلام يا خوي! الحمد لله، لاباس عليك؟ نجم نخدملك قهوة كيما تحبها؟ 😉\n\nعلى خاطرنا نحبو نبدؤو النهار بروحنا فالمزاج متاعنا، وقهوة الصباح هي اللي تفتح المخ وتخليك \"مفحوح\" على طول. هاذي حاجة أساسية باش تبدا بيها اليوم صحيحة ومريحة. أما كان تحب حاجة أخرى، أنا موجود! شنوا تحب نعملولك؟"
+    },
+    "0.7": {
+      "tokens": 132,
+      "tok_per_s": 22.27,
+      "note": "Optimal sweet spot: warm, coherent, natural Tunisian Derja ('خويا', 'لاباس', 'شنية', 'نجم', 'برشة', 'توة', 'فايق').",
+      "output": "عليكم السلام يا خويا! لاباس الحمد لله، و إن شاء الله انت لاباس. 😊\n\nشنية نجم نعملولك؟ أما على خاطر تسألني على سبب حُبنا للقهوة متاع الصباح... نجم نقولك اللي هي **\"بداية نهار بنينة\"** برشة. توة بعد ما تشربها، تحس روحك فايق و مستعد باش تعمل كل شي بشوية طاقة و نشاط. و هاذي حاجة تواجدة في دمّا متاعنا من زمان. 😉 هيا، إيش تحب نعملو اليوم؟ قهوة ولا عصير؟"
+    },
+    "1.0": {
+      "tokens": 160,
+      "tok_per_s": 20.34,
+      "note": "Noticeable lexical/idiom hallucination ('التوانسة ما يخافوش لبركة مع الكافيين', 'تنحي الماكلة من الدماغ').",
+      "output": "عليكم السلام و رحمة الله! الحمد لله، نجم نقولك إنو كل شي في المليح. أما أنت شنوا أحوالك يا صاحبي؟ 😉\n\nشنية باش نشربو اليوم؟ قهوة باش تبدلك المورال كيما نقولو!\n\nنجم نقولك توا... **التوانسة ما يخافوش لبركة مع الكافيين فالصباح**؛ هو زاد حاجة تقليدية وأساسية للبداية هاذي متاع النهار متاعنا. زيد، الإستعداد للخدمة ولا للمشوار يطلب شوية طاقة، و القهوة تعطيك هكا الدفعة الأولى باش تنطلق برشا خير. حكاية صحا و \"تنحي الماكلة من الدماغ"
+    }
+  },
+  "zero_shot_findings_no_system_prompt": [
+    {
+      "id": "zs_ar",
+      "prompt": "عسلامة! شنوة الجو اليوم؟ أعطيني نصيحة باهية للنجاح في الخدمة.",
+      "base_behavior": "Drifted into Moroccan Darija ('إذا بغيتي تعرف الجو بالضبط... الخدمة ديالك').",
+      "finetuned_behavior": "Eliminated Moroccan dialect drift; responded cleanly in structured Arabic (switches cleanly into Tunisian Derja when paired with the recommended system prompt)."
+    },
+    {
+      "id": "zs_arabizi",
+      "prompt": "3aslema, kifech najem n7assen el anglais mta3i fisaa?",
+      "base_behavior": "Attempted garbled pseudo-Arabizi with hallucinated tokens ('mteharriss', '5ayefou', 'Matnātch').",
+      "finetuned_behavior": "Accurately understood Tunisian Arabizi ('3aslema', 'kifech najem n7assen', 'mta3i fisaa') and delivered a coherent, well-structured study plan with zero character hallucination."
+    }
+  ],
+  "benchmark_highlights": [
+    {
+      "id": "ar_daily_greeting",
+      "category": "Tunisian Arabic (Daily Conversation)",
+      "prompt": "عسلامة خويا! شنوة أحوالك؟ قولي شنوة تنصحني نعمل في الويكاند في تونس العاصمة باش نبدّل الجو؟",
+      "base_tok_per_s": 15.72,
+      "finetuned_tok_per_s": 16.38,
+      "comparison_note": "Base hallucinated 'Jardin d'Antibes' and mislabeled Bardo Museum as 'Musée National de Carthage'; Fine-Tuned stayed accurate to Tunis landmarks (Kasbah, National Museum, Avenue Habib Bourguiba) with natural Derja tone."
+    },
+    {
+      "id": "arabizi_tech_codeswitch",
+      "category": "Tunisian Arabizi + Tech Code-Switching",
+      "prompt": "bhi 3andi PC fih 8GB RAM w GPU dh3ifa, chnowa ahsan tari9a bech njarreb LLM open-source wla na3mel fine-tuning blech ma ybloki el PC?",
+      "base_tok_per_s": 22.01,
+      "finetuned_tok_per_s": 20.32,
+      "comparison_note": "Both understood Arabizi + technical terms accurately; Fine-Tuned responded with natural Tunisian-French-English code-switching ('Modèles Quantized', 'GGUF', 'GPTQ', 'هاوكا', 'باهي')."
+    },
+    {
+      "id": "idioms_proverbs_ar",
+      "category": "Tunisian Idioms & Proverbs",
+      "prompt": "فسّرلي بالدارجة التونسية شنوة معناها العبارات هاذي ووقتاش نستعملوها: 1) 'يبيع في القرد ويضحك على شاريه'، 2) 'فكّ عليّا من تكسير الراس'، 3) 'جا يكحّلها عماها'.",
+      "base_tok_per_s": 21.16,
+      "finetuned_tok_per_s": 20.05,
+      "comparison_note": "Fine-Tuned provided clear literal meaning, idiomatic meaning, usage context, and a Tunisian example sentence."
+    },
+    {
+      "id": "thinking_budget_arabizi",
+      "category": "Practical Math + Thinking Mode (Arabizi)",
+      "enable_thinking": true,
+      "max_new_tokens": 1024,
+      "prompt": "3andi budget 1500 DT fi chhar fi tounes: kra 550 DT, mekla w masrouf 450 DT, transport 120 DT, internet w dhaw 100 DT. nheb nlem 3000 DT fi 3am bech nechri PC jdid. najem wla le? ehsebhali w a3tini hal 3amali.",
+      "finetuned_tokens": 1024,
+      "finetuned_elapsed_s": 50.65,
+      "finetuned_tok_per_s": 20.22,
+      "thinking_chars": 2244,
+      "final_response_chars": 772,
+      "comparison_note": "Native Gemma 4 <|channel>thought...<channel|> channel fully preserved after QLoRA SFT. Correctly decoded Tunisian Arabizi terms (kra=rent, mekla w masrouf=food/expenses, dhaw=electricity), computed 1220 DT/mo expenses + 250 DT/mo required savings = 1470 DT/mo <= 1500 DT/mo, and rendered a Tunisian Markdown budget table."
+    }
+  ]
+}
