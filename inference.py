@@ -15,7 +15,7 @@ from unsloth import FastModel
 
 
 DEFAULT_BASE_MODEL = "unsloth/gemma-4-e4b-it-unsloth-bnb-4bit"
-DEFAULT_ADAPTER_PATH = "./hf_model"
+DEFAULT_ADAPTER_PATH = "haithem1234/gemma-4-e4b-tunisian-lora"
 DEFAULT_SYSTEM_PROMPT = (
     "أنت مساعد ذكي تحكي بالدارجة التونسية بطلاقة وبطريقة طبيعية وودودة. "
     "تفهم العربي التونسي، الأرابيزي (الدارجة بالحروف اللاتينية)، والأمثال والمصطلحات التونسية."

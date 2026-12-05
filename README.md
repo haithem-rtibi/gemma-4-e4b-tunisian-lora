@@ -2,7 +2,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haithem-rtibi/gemma-4-e4b-tunisian-lora/blob/main/notebooks/gemma_4_e4b_tunisian_lora.ipynb)
 [![Base Model](https://img.shields.io/badge/Base%20Model-Gemma%204%20E4B%20IT-2563EB)](https://huggingface.co/unsloth/gemma-4-e4b-it-unsloth-bnb-4bit)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Model%20Weights-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/<your-hf-username>/gemma-4-e4b-tunisian-lora)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Model%20Weights-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/haithem1234/gemma-4-e4b-tunisian-lora)
 [![Method](https://img.shields.io/badge/Method-QLoRA%20SFT%20(r%3D8)-10B981)](https://github.com/unslothai/unsloth)
 [![Fine-Tuned](https://img.shields.io/badge/Fine--Tuned-May%204%2C%202026-6366F1)]()
 [![License](https://img.shields.io/badge/Code%20License-Apache%202.0-lightgrey)](LICENSE)
@@ -132,20 +132,20 @@ pip install -r requirements.txt
 
 # Standard Tunisian Derja / Arabizi mode
 python inference.py \
-  --adapter "<your-hf-username>/gemma-4-e4b-tunisian-lora" \
+  --adapter "haithem1234/gemma-4-e4b-tunisian-lora" \
   --prompt "3aslema sahbi, kifech najem net3alem AI men sfer fi tounes?" \
   --temperature 0.7
 
 # Hybrid Thinking Mode (<|think|>, auto-sets max_new_tokens >= 1024)
 python inference.py \
-  --adapter "<your-hf-username>/gemma-4-e4b-tunisian-lora" \
+  --adapter "haithem1234/gemma-4-e4b-tunisian-lora" \
   --prompt "3andi budget 1500 DT fi chhar: kra 550, mekla 450, transport 120, dhaw 100. najem nlem 3000 DT fi 3am?" \
   --think
 ```
 
 ### Option 3: Interactive Gradio Chat UI (`app.py`)
 ```bash
-ADAPTER_PATH="<your-hf-username>/gemma-4-e4b-tunisian-lora" python app.py
+ADAPTER_PATH="haithem1234/gemma-4-e4b-tunisian-lora" python app.py
 ```
 
 ---
@@ -162,6 +162,6 @@ ADAPTER_PATH="<your-hf-username>/gemma-4-e4b-tunisian-lora" python app.py
 ## Links & License
 
 - **GitHub Repository**: [haithem-rtibi/gemma-4-e4b-tunisian-lora](https://github.com/haithem-rtibi/gemma-4-e4b-tunisian-lora)
-- **Hugging Face Model Hub**: [`<your-hf-username>/gemma-4-e4b-tunisian-lora`](https://huggingface.co/<your-hf-username>/gemma-4-e4b-tunisian-lora)
+- **Hugging Face Model Hub**: [`haithem1234/gemma-4-e4b-tunisian-lora`](https://huggingface.co/haithem1234/gemma-4-e4b-tunisian-lora)
 - **Author**: [Haithem Rtibi](https://github.com/haithem-rtibi)
 - **License**: Code & documentation under **Apache 2.0** ([LICENSE](LICENSE)); adapter weights derived from Gemma 4 E4B IT are subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).

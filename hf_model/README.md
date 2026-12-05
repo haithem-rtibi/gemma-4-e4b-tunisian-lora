@@ -121,7 +121,7 @@ from peft import PeftModel
 from unsloth import FastModel
 
 BASE_MODEL = "unsloth/gemma-4-e4b-it-unsloth-bnb-4bit"
-ADAPTER_ID = "<your-hf-username>/gemma-4-e4b-tunisian-lora"
+ADAPTER_ID = "haithem1234/gemma-4-e4b-tunisian-lora"
 
 base_model, processor = FastModel.from_pretrained(
     model_name=BASE_MODEL,
