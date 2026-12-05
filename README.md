@@ -81,16 +81,91 @@ Full structured telemetry and transcripts are available in [`eval/benchmark_resu
 | **Learning Rate Schedule** | Linear warmup to `2.0e-4` -> linear decay to `5.0e-7` |
 | **Loss Convergence** | `3.34` (step 1) -> `0.135` (last 50-step avg; min `0.0687`) |
 
-### End-to-End Inference Flow
+### End-to-End Inference Flow (Verified Model & Dual-Backend Architecture)
 
 ```mermaid
-flowchart LR
-    U["User Prompt (Derja / Arabizi / FR-EN)"] --> T["Gemma4Processor Chat Template"]
-    T -->|"enable_thinking=False"| M["4-bit Gemma 4 E4B + 84.9MB LoRA"]
-    T -->|"enable_thinking=True (&lt;|think|&gt;)"| M
-    M --> P["Channel Parser (&lt;|channel&gt;thought...&lt;channel|&gt;)"]
-    P --> R1["Direct Tunisian Reply (T=0.7, ~20 tok/s)"]
-    P --> R2["Reasoning Trace + Final Tunisian Answer (max_new_tokens >= 1024)"]
+flowchart TD
+    subgraph IN["1. Input & Chat Formatting (Gemma4Processor + chat_template.jinja)"]
+        U["User Prompt
+        Tunisian Arabic (Derja) · Arabizi · FR/EN Code-Switching"]
+        SYS["Optional System Persona
+        Recommended for Derja · Zero-shot defaults to clean MSA"]
+        TOK["GemmaTokenizer (131,072 max context)
+        Turn framing: bos (2) -> turn (105/106) -> model"]
+        THK{"enable_thinking
+        flag"}
+        U --> TOK
+        SYS --> TOK
+        TOK --> THK
+        THK -->|"False (Direct Chat)"| FMT1["Standard Turn Prompt
+        Token budget: max_new_tokens = 384"]
+        THK -->|"True (Hybrid Reasoning)"| FMT2["Inject think token (ID 98) in System Turn
+        Token budget: max_new_tokens >= 1024"]
+    end
+
+    subgraph GPU["2A. GPU Execution Path (NVIDIA Tesla T4 · 15.64 GB VRAM)"]
+        GB["Frozen Base: unsloth/gemma-4-e4b-it-unsloth-bnb-4bit
+        Gemma4ForConditionalGeneration · 4-bit NF4 · fp32 activations (T4 CC 7.5)"]
+        GL["PEFT LoRA Adapter: haithem-rtibi/gemma-4-e4b-tunisian-lora
+        84.9 MB · r=8, alpha=8 · 21.2M params (884 FP32 tensors)
+        Targets: q/k/v/o_proj + gate/up/down_proj
+        (KV-shared k/v layers 24-41 skipped on transformers 5.17)"]
+        GM["Live Telemetry (Unsloth 2026.12.3 + PEFT 0.22.0)
+        11.10 GB VRAM · 210.9s cold load
+        19.58 tok/s std · 20.22 tok/s Thinking (~6.5% LoRA overhead)"]
+        GB --> GL --> GM
+    end
+
+    subgraph CPU["2B. Pure CPU-Only Path (Intel Xeon 2-vCPU · 0 GB GPU)"]
+        CB["Unsloth Base GGUF: gemma-4-E4B-it-Q4_K_M.gguf
+        4.98 GB quantized weights"]
+        CL["LM-Only LoRA GGUF: tunisian_lora_f16.gguf (34.92 MB)
+        Converted via convert_lora_to_gguf.py (516 active LM tensors)
+        Pruned: 296 vision/audio + 72 KV-shared tensors"]
+        CM["Live Telemetry (llama.cpp b13002 · -ngl 0 -t 2 --jinja)
+        7.53 GB RAM (+30 MB vs Base) · 4.90s load (43x faster)
+        2.12 tok/s avg (0% slowdown vs 1.99 tok/s Base)"]
+        CB --> CL --> CM
+    end
+
+    FMT1 --> GB
+    FMT2 --> GB
+    FMT1 --> CB
+    FMT2 --> CB
+
+    subgraph DEC["3. Calibrated Decoding & Channel Parsing (inference.py)"]
+        SAMP["Calibrated Sampling Engine
+        temperature = 0.7 · top_p = 0.95 · top_k = 64
+        repetition_penalty = 1.08 · stop: turn (106) / eos (1)"]
+        PARSE["parse_gemma4_response()
+        Splits channel:thought (IDs 100..101) from final text
+        Safe fallback if thought trace truncates"]
+        SAMP --> PARSE
+    end
+
+    GM --> SAMP
+    CM --> SAMP
+
+    subgraph OUT["4. Outputs & Repo Interfaces"]
+        O1["Direct Tunisian Reply
+        Zero Moroccan drift · Zero garbled Arabizi"]
+        O2["Separated Thought Trace + Final Tunisian Answer
+        Structured reasoning (450-650 tok) + Derja output"]
+        UI["Repo Surfaces
+        inference.py (CLI) · app.py (Gradio UI)
+        Colab GPU Notebook · Colab CPU GGUF Notebook"]
+        O1 --> UI
+        O2 --> UI
+    end
+
+    PARSE -->|"Standard Mode"| O1
+    PARSE -->|"Thinking Mode"| O2
+
+    style IN fill:#EFF6FF,stroke:#3B82F6,stroke-width:1.5px,color:#0F172A
+    style GPU fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#0F172A
+    style CPU fill:#ECFDF5,stroke:#10B981,stroke-width:1.5px,color:#0F172A
+    style DEC fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#0F172A
+    style OUT fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#0F172A
 ```
 
 ### Empirical Sampling Calibration (`temperature` Sweep)
