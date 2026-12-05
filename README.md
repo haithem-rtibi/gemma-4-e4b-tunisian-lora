@@ -81,101 +81,45 @@ Full structured telemetry and transcripts are available in [`eval/benchmark_resu
 | **Learning Rate Schedule** | Linear warmup to `2.0e-4` -> linear decay to `5.0e-7` |
 | **Loss Convergence** | `3.34` (step 1) -> `0.135` (last 50-step avg; min `0.0687`) |
 
-### End-to-End Inference Flow (Verified Model & Dual-Backend Architecture)
+### End-to-End Inference Flow
 
 ```mermaid
 flowchart LR
-    subgraph S1["1. Input & Chat Template"]
-        direction TB
-        U["User Prompt
-        Derja · Arabizi · FR/EN
-        + Optional Tunisian Persona"]
-        TOK["Gemma4Processor & Tokenizer
-        131,072 max ctx · chat_template.jinja
-        IDs: bos=2 · turn=105/106"]
-        MODE{"enable_thinking"}
-        U --> TOK --> MODE
-    end
+    IN["`**1. Input & Template**
+Derja · Arabizi · FR/EN
+Gemma4Processor · 128K ctx`"]
 
-    subgraph S2["2. Dual Verified Execution Backends"]
-        direction TB
-        subgraph GPU["2A. GPU Path · Tesla T4 (15.64 GB VRAM)"]
-            direction LR
-            GB["4-bit NF4 Base
-            gemma-4-e4b-it-bnb-4bit
-            fp32 activations (T4 CC 7.5)"]
-            GL["PEFT LoRA · 84.9 MB
-            r=8, alpha=8 · 21.2M params
-            7 linear targets · 884 tensors"]
-            GM["Measured Telemetry
-            11.10 GB VRAM · 210.9s load
-            19.58-20.22 tok/s (~6.5% overhead)"]
-            GB --> GL --> GM
-        end
+    GPU["`**2A. GPU · Tesla T4**
+4-bit Base + 84.9 MB LoRA (r=8)
+11.1 GB VRAM · 19.6 tok/s`"]
 
-        subgraph CPU["2B. Pure CPU Path · Intel Xeon 2-vCPU (0 GPU)"]
-            direction LR
-            CB["Unsloth Base GGUF
-            gemma-4-E4B-it-Q4_K_M
-            4.98 GB quantized"]
-            CL["LM-Only LoRA GGUF
-            34.92 MB F16 · 516 tensors
-            Pruned 296 vis/aud + 72 KV"]
-            CM["Measured Telemetry
-            7.53 GB RAM (+30 MB) · 4.90s load
-            2.12 tok/s (0% slowdown vs Base)"]
-            CB --> CL --> CM
-        end
-    end
+    CPU["`**2B. Pure CPU · 0 GPU**
+Q4_K_M GGUF + 34.9 MB LoRA
+7.5 GB RAM · 2.1 tok/s · 4.9s load`"]
 
-    subgraph S3["3. Decoding & Parser"]
-        direction TB
-        SAMP["Calibrated Sampling
-        T=0.7 · top_p=0.95 · top_k=64
-        rep_penalty=1.08 · stop: 106 / 1"]
-        PARSE["parse_gemma4_response()
-        Splits channel:thought (100..101)
-        Safe truncation fallback"]
-        SAMP --> PARSE
-    end
+    DEC["`**3. Sampling & Parser**
+T=0.7 · top_p=0.95 · top_k=64
+Splits thought & final reply`"]
 
-    subgraph S4["4. Outputs & Interfaces"]
-        direction TB
-        O1["Direct Tunisian Reply
-        Zero Moroccan drift
-        Zero garbled Arabizi"]
-        O2["Thinking + Tunisian Answer
-        450-650 tok thought trace
-        + structured Derja reply"]
-        UI["Repo Interfaces
-        inference.py · app.py (Gradio)
-        GPU & CPU Colab Notebooks"]
-        O1 --> UI
-        O2 --> UI
-    end
+    OUT1["`**Direct Tunisian Reply**
+Standard chat · 384 tok`"]
 
-    MODE -->|"False · 384 tok"| GB
-    MODE -->|"True · think (98) · >=1024 tok"| GB
-    MODE -->|"False · CPU (-ngl 0)"| CB
-    GM --> SAMP
-    CM --> SAMP
-    PARSE -->|"Standard"| O1
-    PARSE -->|"Thinking"| O2
+    OUT2["`**Thinking + Derja Reply**
+Step-by-step · 1024+ tok`"]
 
-    classDef card fill:#FFFFFF,stroke:#CBD5E1,stroke-width:1.2px,color:#0F172A
-    classDef metric fill:#F8FAFC,stroke:#475569,stroke-width:1.4px,color:#0F172A
-    classDef decision fill:#FEF3C7,stroke:#D97706,stroke-width:1.6px,color:#78350F
+    IN -->|"Unsloth 4-bit"| GPU
+    IN -->|"llama.cpp (CPU)"| CPU
+    GPU --> DEC
+    CPU --> DEC
+    DEC -->|"Standard"| OUT1
+    DEC -->|"Thinking"| OUT2
 
-    class U,TOK,GB,GL,CB,CL,SAMP,PARSE,O1,O2,UI card
-    class GM,CM metric
-    class MODE decision
-
-    style S1 fill:#EFF6FF,stroke:#3B82F6,stroke-width:1.5px,color:#1E3A8A
-    style S2 fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.2px,color:#0F172A
-    style GPU fill:#EEF2FF,stroke:#6366F1,stroke-width:1.6px,color:#312E81
-    style CPU fill:#ECFDF5,stroke:#10B981,stroke-width:1.6px,color:#065F46
-    style S3 fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#92400E
-    style S4 fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#4C1D95
+    style IN fill:#EFF6FF,stroke:#3B82F6,stroke-width:1.5px,color:#0F172A
+    style GPU fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#0F172A
+    style CPU fill:#ECFDF5,stroke:#10B981,stroke-width:1.5px,color:#0F172A
+    style DEC fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#0F172A
+    style OUT1 fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#0F172A
+    style OUT2 fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#0F172A
 ```
 
 ### Empirical Sampling Calibration (`temperature` Sweep)
